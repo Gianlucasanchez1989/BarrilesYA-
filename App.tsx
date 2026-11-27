@@ -747,10 +747,6 @@ const [automaticDiscounts, setAutomaticDiscounts] = useState({});
 const [lastOrderInfo, setLastOrderInfo] = useState<{ items: CartItem[], discounts: AutomaticDiscounts }>({ items: [], discounts: {} });
 const [productCategories, setProductCategories] = useState<ProductCategory[]>(PRODUCT_CATEGORIES);
 const allLiveProducts = useMemo(() => productCategories.flatMap(c => c.products), [productCategories]);
-const cervezaProduct = useMemo(
-() => allLiveProducts.find(p => p.id === 'cerveza') || null,
-[allLiveProducts]
-);
 const [priceLastUpdated, setPriceLastUpdated] = useState('');
 const [isLoadingPrices, setIsLoadingPrices] = useState(true);
 const [isInitialLoad, setIsInitialLoad] = useState(true);
