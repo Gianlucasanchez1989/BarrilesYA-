@@ -251,7 +251,7 @@ const BeerConfigurator: React.FC<{
     <div className="px-4 pb-8 pt-4 sm:px-8 sm:pt-8 animate-fade-in">
       <div className="text-center mb-6 sm:mb-8">
         <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue mb-2">
-          Barriles de Cerveza Artesanal
+          Hecho para compartir
         </h1>
         <p className="text-base sm:text-lg text-brand-dark-blue/80 max-w-xl mx-auto">
           Elegí tu kit, sumá barriles de recambio si necesitás y armá tu pedido en segundos.
