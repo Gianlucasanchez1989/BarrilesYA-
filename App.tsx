@@ -20,14 +20,6 @@ type GroupedCartProduct = { product: Product; items: CartItem[]; totalQuantity: 
 const formatCurrency = (amount: number) => 
   new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(amount);
 
-const smartRoundToMarketingPrice = (price: number): number => {
-    if (price <= 0) return 0;
-    // Round up to the nearest thousand
-    const upperThousand = Math.ceil(price / 1000) * 1000;
-    // Subtract 10 to get the .990 ending
-    return upperThousand - 10;
-};
-
 const calculateItemTotal = (item: CartItem): number => {
   const quantity = Number(item.quantity || 0);
   const price = Number(item.kit.price || 0);
@@ -94,11 +86,21 @@ const SkeletonLoader: React.FC<{ className?: string }> = ({ className }) => (
     <div className={`bg-gray-200 rounded-md shimmer ${className}`} />
 );
 
-const ProductCardSkeleton: React.FC = () => (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-lg">
-        <SkeletonLoader className="w-full aspect-square" />
-        <div className="p-6">
-            <SkeletonLoader className="h-8 w-3/4 mx-auto" />
+const BeerConfiguratorSkeleton: React.FC = () => (
+    <div className="max-w-md mx-auto lg:max-w-4xl px-4 sm:px-0">
+        <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-xl flex flex-col lg:flex-row lg:gap-8">
+            <SkeletonLoader className="w-full lg:w-2/5 aspect-square rounded-md" />
+            <div className="lg:w-3/5 flex flex-col justify-between mt-4 lg:mt-0 space-y-4">
+                <div className="space-y-3">
+                    <SkeletonLoader className="h-8 w-2/3" />
+                    <SkeletonLoader className="h-5 w-full" />
+                    <SkeletonLoader className="h-4 w-1/2" />
+                </div>
+                <div className="space-y-4 pt-4">
+                    <SkeletonLoader className="h-10 w-36" />
+                    <SkeletonLoader className="h-12 w-full rounded-lg" />
+                </div>
+            </div>
         </div>
     </div>
 );
@@ -149,115 +151,7 @@ const FlyingImage: React.FC<{
     return <img src={config.imgSrc} alt="Animating item" style={styles} />;
 };
 
-const ProductCard: React.FC<{ product: Product, onSelect: (p: Product) => void }> = ({ product, onSelect }) => {
-    const isCombo = product.type === 'combo';
-    const comboNameMatch = isCombo ? product.name.match(/(.+?)\s\((.+)\)/) : null;
 
-    return (
-        <div
-            onClick={() => onSelect(product)}
-            className="bg-white rounded-lg overflow-hidden shadow-lg transform hover:scale-105 transition-transform duration-300 cursor-pointer active:scale-100 flex flex-col border border-brand-secondary/50"
-        >
-            <div className="relative aspect-square">
-                <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
-            </div>
-            <div className="p-2 sm:p-3 text-center flex flex-col justify-center items-center flex-grow">
-                {comboNameMatch ? (
-                    <>
-                        <h2 className="text-base sm:text-lg font-extrabold text-brand-dark-blue leading-tight">
-                            {comboNameMatch[1]}
-                        </h2>
-                        <p className="text-xs sm:text-sm font-normal text-brand-dark-blue/70 mt-1 leading-tight">
-                            {comboNameMatch[2].replace(/\+/g, ' + ')}
-                        </p>
-                    </>
-                ) : (
-                    <h2 className="text-base sm:text-lg font-extrabold text-brand-dark-blue">
-                        {product.name}
-                    </h2>
-                )}
-            </div>
-        </div>
-    );
-};
-
-const CategoryCard: React.FC<{ name: string, imageUrl: string, onClick: () => void }> = ({ name, imageUrl, onClick }) => (
-    <div
-        onClick={onClick}
-        className="bg-white rounded-lg overflow-hidden shadow-lg transform hover:scale-105 transition-transform duration-300 cursor-pointer active:scale-100 flex flex-col border border-brand-secondary/50"
-    >
-        <div className="relative aspect-square">
-            <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
-        </div>
-        <div className="p-2 sm:p-3 text-center flex flex-col justify-center items-center flex-grow">
-            <h2 className="text-base sm:text-lg font-extrabold text-brand-dark-blue">
-                {name}
-            </h2>
-        </div>
-    </div>
-);
-
-const HomeScreen: React.FC<{
-    categories: ProductCategory[],
-    onSelectProduct: (product: Product) => void,
-    onSelectCombos: () => void
-}> = ({ categories, onSelectProduct, onSelectCombos }) => {
-    const individualProducts = categories.find(c => c.id === 'individuales')?.products || [];
-    const cerveza = individualProducts.find(p => p.id === 'cerveza');
-    const fernet = individualProducts.find(p => p.id === 'fernet');
-    const gin = individualProducts.find(p => p.id === 'gin-tonic');
-    const homeProducts = [cerveza, fernet, gin].filter(Boolean) as Product[];
-
-    return (
-        <div className="animate-fade-in">
-            <div className="text-center pt-4 sm:pt-8 px-4">
-                <h1 className="text-2xl sm:text-3xl font-black text-brand-dark-blue mb-2">Elegí, combiná y disfrutá</h1>
-                <p className="text-base sm:text-lg text-brand-dark-blue/80 mb-8">Armá tu pedido como más te guste. Nosotros nos ocupamos del resto.</p>
-            </div>
-
-            <div className="max-w-3xl lg:max-w-5xl mx-auto px-4">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    {homeProducts.map((product) => (
-                        <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
-                    ))}
-                    <CategoryCard
-                        name="¡Promociones!"
-                        imageUrl="https://i.imgur.com/XdqBrW6.jpeg"
-                        onClick={onSelectCombos}
-                    />
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const CombosScreen: React.FC<{
-    categories: ProductCategory[],
-    onSelectProduct: (product: Product) => void,
-    onBack: () => void
-}> = ({ categories, onSelectProduct, onBack }) => {
-    const comboCategory = categories.find(c => c.id === 'combos');
-    const comboProducts = comboCategory?.products || [];
-  
-    return (
-        <div className="p-4 sm:p-8 animate-fade-in">
-            <button onClick={onBack} className="bg-brand-light-blue text-brand-background font-bold py-2 px-4 rounded-lg hover:bg-brand-cyan hover:text-brand-dark-blue transition-colors duration-300 mb-6 inline-block transform active:scale-90">
-                &larr; Volver
-            </button>
-            <div className="text-center mb-8">
-                <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue inline-block pb-2 border-b-4 border-brand-cyan">{comboCategory?.name || 'Combos'}</h1>
-                <p className="text-lg text-brand-dark-blue/80 mt-2 max-w-2xl mx-auto">{comboCategory?.description || ''}</p>
-            </div>
-            <div className="max-w-4xl mx-auto px-4 sm:px-6">
-                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
-                    {comboProducts.map((product) => (
-                        <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-};
 
 const DiscountProgressBar: React.FC<{
     product: Product;
@@ -310,12 +204,11 @@ const DiscountProgressBar: React.FC<{
 };
 
 
-const ProductDetail: React.FC<{ 
+const BeerConfigurator: React.FC<{ 
     product: Product; 
     onAddToCart: (product: Product, kit: Kit, quantity: number, imageElement: HTMLImageElement) => void; 
-    onBack: () => void;
     isLoadingPrices: boolean;
-}> = ({ product, onAddToCart, onBack, isLoadingPrices }) => {
+}> = ({ product, onAddToCart, isLoadingPrices }) => {
   const [quantities, setQuantities] = useState<{ [kitId: string]: number }>({});
   const [unlockedAnimation, setUnlockedAnimation] = useState<{ [kitId: string]: boolean }>({});
   const [activeKitId, setActiveKitId] = useState<string>(
@@ -354,16 +247,16 @@ const ProductDetail: React.FC<{
     });
   };
 
-  const isCombo = product.type === 'combo';
-
   return (
-    <div className="p-4 sm:p-8 animate-fade-in">
-      <button onClick={onBack} className="bg-brand-light-blue text-brand-background font-bold py-2 px-4 rounded-lg hover:bg-brand-cyan hover:text-brand-dark-blue transition-colors duration-300 mb-6 inline-block transform active:scale-90">
-        &larr; Volver
-      </button>
-      <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue text-center mb-8">
-        {product.name}
-      </h1>
+    <div className="px-4 pb-8 pt-4 sm:px-8 sm:pt-8 animate-fade-in">
+      <div className="text-center mb-6 sm:mb-8">
+        <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue mb-2">
+          Barriles de Cerveza Artesanal
+        </h1>
+        <p className="text-base sm:text-lg text-brand-dark-blue/80 max-w-xl mx-auto">
+          Elegí tu kit, sumá barriles de recambio si necesitás y armá tu pedido en segundos.
+        </p>
+      </div>
 
       <div className="flex justify-center mb-6 border-b-2 border-brand-secondary max-w-lg mx-auto">
         {product.kits.map(kit => (
@@ -384,36 +277,29 @@ const ProductDetail: React.FC<{
           const isMostPopular = kit.name === 'Kit completo';
           const isExtraBarrelKit = kit.hasExtraBarrelSelector && kit.pricePerExtraBarrel;
           
-          const quantity = isCombo ? 1 : Number(quantities[kit.id] ?? 1);
+          const quantity = Number(quantities[kit.id] ?? 1);
           
           let totalBarrels, dynamicPrice, recambioCount;
 
           if (isExtraBarrelKit) {
-            // For this kit, 'quantity' is the number of EXTRA barrels.
             recambioCount = quantity;
-            totalBarrels = 1 + recambioCount; // Base kit + extra barrels
+            totalBarrels = 1 + recambioCount;
             dynamicPrice = Number(kit.price) + (recambioCount * Number(kit.pricePerExtraBarrel || 0));
           } else {
-            // For other kits, 'quantity' is the number of items.
             totalBarrels = quantity;
             recambioCount = 0;
             dynamicPrice = Number(kit.price) * quantity;
           }
 
-          // For combos, the price is final. For individuals, we check tiers.
           const applicableTier = product.discountTiers?.slice().reverse().find(tier => totalBarrels >= tier.quantity);
-          let finalPrice = applicableTier ? dynamicPrice * (1 - applicableTier.percentage / 100) : dynamicPrice;
-          
-          if (isCombo && applicableTier) {
-            finalPrice = smartRoundToMarketingPrice(finalPrice);
-          }
+          const finalPrice = applicableTier ? dynamicPrice * (1 - applicableTier.percentage / 100) : dynamicPrice;
 
           return (
             <div key={kit.id} className="max-w-md mx-auto lg:max-w-4xl animate-fade-in">
               <div 
-                className={`bg-white rounded-lg p-6 flex flex-col lg:flex-row lg:gap-8 shadow-xl relative ${isMostPopular && !isCombo ? 'border-2 border-brand-cyan' : 'border-2 border-brand-secondary/50'}`}
+                className={`bg-white rounded-lg p-6 flex flex-col lg:flex-row lg:gap-8 shadow-xl relative ${isMostPopular ? 'border-2 border-brand-cyan' : 'border-2 border-brand-secondary/50'}`}
               >
-                {isMostPopular && !isExtraBarrelKit && !isCombo && (
+                {isMostPopular && !isExtraBarrelKit && (
                   <div className="absolute top-0 right-0 bg-brand-cyan text-brand-dark-blue text-xs sm:text-sm font-bold px-3 py-1 rounded-bl-lg rounded-tr-md">
                     MÁS POPULAR
                   </div>
@@ -437,6 +323,11 @@ const ProductDetail: React.FC<{
                                 : kit.description
                             }
                         </p>
+                        {kit.yieldInfo && (
+                            <p className="text-sm font-medium text-brand-dark-blue/60 mt-1">
+                                {kit.yieldInfo}
+                            </p>
+                        )}
                     </div>
 
                     {/* Bottom Section: Controls */}
@@ -451,25 +342,23 @@ const ProductDetail: React.FC<{
                                     {applicableTier ? (
                                         <>
                                             <p className="text-xl text-brand-dark-blue/50 line-through">{formatCurrency(dynamicPrice)}</p>
-                                            <p className={`text-3xl font-bold ${isCombo ? 'text-green-500' : 'text-brand-dark-blue'}`}>{formatCurrency(finalPrice)}</p>
+                                            <p className="text-3xl font-bold text-brand-dark-blue">{formatCurrency(finalPrice)}</p>
                                         </>
                                     ) : (
                                         <p className="text-3xl font-bold text-brand-dark-blue flex items-center h-full">{formatCurrency(finalPrice)}</p>
                                     )}
                                 </div>
                             )}
-                            { !isCombo && (
-                              <div className="flex items-center gap-1">
-                                  <button onClick={() => handleQuantityChange(kit.id, -1)} disabled={quantity <= 1} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">-</button>
-                                  <span className="text-brand-dark-blue text-base font-bold w-6 text-center">{quantity}</span>
-                                  <button onClick={() => handleQuantityChange(kit.id, 1)} disabled={quantity >= 5} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">+</button>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1">
+                                <button onClick={() => handleQuantityChange(kit.id, -1)} disabled={quantity <= 1} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">-</button>
+                                <span className="text-brand-dark-blue text-base font-bold w-6 text-center">{quantity}</span>
+                                <button onClick={() => handleQuantityChange(kit.id, 1)} disabled={quantity >= 5} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">+</button>
+                            </div>
                         </div>
 
-                        { !isCombo && <DiscountProgressBar product={product} currentQuantity={totalBarrels} /> }
+                        <DiscountProgressBar product={product} currentQuantity={totalBarrels} />
                         
-                        {applicableTier && !isCombo && (
+                        {applicableTier && (
                             <div className={`text-center font-bold text-green-500 my-3 text-lg ${unlockedAnimation[kit.id] ? 'animate-pop' : ''}`}>
                                 ¡Estás ahorrando un {applicableTier.percentage}%!
                             </div>
@@ -540,12 +429,11 @@ const Cart: React.FC<{
     cart: CartItem[];
     discounts: AutomaticDiscounts;
     onBack: () => void; 
-    onBackToProduct: () => void; 
     onReset: () => void; 
     onRemoveItem: (timestamp: number) => void; 
     onUpdateQuantity: (timestamp: number, newQuantity: number) => void; 
     onOrderPlaced: () => void; 
-}> = ({ cart, discounts, onBack, onBackToProduct, onReset, onRemoveItem, onUpdateQuantity, onOrderPlaced }) => {
+}> = ({ cart, discounts, onBack, onReset, onRemoveItem, onUpdateQuantity, onOrderPlaced }) => {
   
   const orderMessage = useMemo(() => generateOrderMessage(cart, discounts), [cart, discounts]);
   const encodedOrderMessage = useMemo(() => encodeURIComponent(orderMessage), [orderMessage]);
@@ -572,15 +460,14 @@ const Cart: React.FC<{
     return (
       <div className="text-center p-8 flex flex-col items-center justify-center h-full animate-fade-in">
         <h1 className="text-3xl font-black text-brand-dark-blue mb-4">Tu pedido está vacío</h1>
-        <p className="text-brand-dark-blue/80 mb-8">Agregá alguna bebida para empezar.</p>
+        <p className="text-brand-dark-blue/80 mb-8">Agregá un barril o kit de cerveza artesanal para empezar.</p>
         <button onClick={onBack} className="bg-brand-cyan text-brand-dark-blue font-bold py-3 px-6 rounded-lg hover:bg-brand-light-blue hover:text-brand-background transition-colors duration-300 text-lg transform active:scale-90">
-          Elegir Bebida
+          Elegir kit
         </button>
       </div>
     );
   }
 
-  // FIX: Explicitly type reduce callback arguments to prevent 'unknown' type errors from Object.values().
   const subtotal = Object.keys(groupedCart).reduce((sum: number, productId: string) => sum + groupedCart[productId].subtotal, 0);
   const totalDiscount = Object.keys(discounts).reduce((sum: number, productId: string) => sum + discounts[productId].amount, 0);
   const total = subtotal - totalDiscount;
@@ -590,7 +477,6 @@ const Cart: React.FC<{
       <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue text-center mb-6">Tu Pedido</h1>
       <div className="bg-white rounded-lg p-6 mb-8 shadow-xl border border-brand-secondary/50">
         <div className="space-y-6">
-          {/* FIX: Use Object.keys().map for better type safety with index signatures. */}
           {Object.keys(groupedCart).map((productId: string) => {
             const group = groupedCart[productId];
             const discount = discounts[productId];
@@ -601,35 +487,30 @@ const Cart: React.FC<{
                 </div>
                 
                 <ul className="space-y-4 text-brand-dark-blue">
-                  {group.items.map(item => {
-                    const isCombo = item.product.type === 'combo';
-                    return (
-                      <li key={item.timestamp} className="flex flex-col sm:flex-row sm:items-center">
-                        <div className="flex-grow">
-                          <span>{item.kit.name}</span>
-                          <p className="text-brand-cyan font-bold mt-1 sm:mt-0 sm:ml-2 sm:inline-block">{formatCurrency(calculateItemTotal(item))}</p>
+                  {group.items.map(item => (
+                    <li key={item.timestamp} className="flex flex-col sm:flex-row sm:items-center">
+                      <div className="flex-grow">
+                        <span>{item.kit.name}</span>
+                        <p className="text-brand-cyan font-bold mt-1 sm:mt-0 sm:ml-2 sm:inline-block">{formatCurrency(calculateItemTotal(item))}</p>
+                      </div>
+                      <div className="flex items-center gap-4 mt-3 sm:mt-0">
+                        <div className="flex items-center justify-center gap-2">
+                          <button 
+                            onClick={() => onUpdateQuantity(item.timestamp, Math.max(1, Number(item.quantity || 1) - 1))} 
+                            disabled={Number(item.quantity) <= 1}
+                            className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >-</button>
+                          <span className="text-brand-dark-blue text-xl font-bold w-8 text-center">{item.quantity}</span>
+                          <button 
+                            onClick={() => onUpdateQuantity(item.timestamp, Math.min(5, Number(item.quantity || 0) + 1))} 
+                            disabled={Number(item.quantity) >= 5}
+                            className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >+</button>
                         </div>
-                        <div className="flex items-center gap-4 mt-3 sm:mt-0">
-                          { !isCombo ? (
-                            <div className="flex items-center justify-center gap-2">
-                              <button 
-                                onClick={() => onUpdateQuantity(item.timestamp, Math.max(1, Number(item.quantity || 1) - 1))} 
-                                disabled={Number(item.quantity) <= 1}
-                                className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                              >-</button>
-                              <span className="text-brand-dark-blue text-xl font-bold w-8 text-center">{item.quantity}</span>
-                              <button 
-                                onClick={() => onUpdateQuantity(item.timestamp, Math.min(5, Number(item.quantity || 0) + 1))} 
-                                disabled={Number(item.quantity) >= 5}
-                                className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                              >+</button>
-                            </div>
-                          ) : null }
-                          <button onClick={() => onRemoveItem(item.timestamp)} className="text-red-400 hover:text-red-500 text-3xl font-light">&times;</button>
-                        </div>
-                      </li>
-                    );
-                  })}
+                        <button onClick={() => onRemoveItem(item.timestamp)} className="text-red-400 hover:text-red-500 text-3xl font-light">&times;</button>
+                      </div>
+                    </li>
+                  ))}
                 </ul>
                 {discount && (
                     <p className="text-green-500 text-right mt-2 font-medium">
@@ -661,14 +542,11 @@ const Cart: React.FC<{
           onClick={onBack}
           className="w-full bg-brand-light-blue text-brand-background font-bold py-3 px-6 rounded-lg hover:bg-brand-cyan hover:text-brand-dark-blue transition-colors duration-300 text-lg transform active:scale-90"
         >
-          + Agregar otra bebida
+          + Agregar otro kit
         </button>
       </div>
 
       <div className="text-center mt-8 flex justify-center items-center gap-4 sm:gap-6">
-        <button onClick={onBackToProduct} className="text-brand-cyan hover:text-brand-light-blue font-bold py-2 px-4 transition-transform active:scale-90">
-          &larr; Volver al último producto
-        </button>
         <button onClick={onReset} className="text-red-400 hover:text-red-500 font-bold py-2 px-4 transition-transform active:scale-90">
           Vaciar pedido y empezar de nuevo
         </button>
@@ -696,7 +574,12 @@ const ConfirmationScreen: React.FC<{ onReset: () => void; lastOrder: { items: Ca
                     <ul className="space-y-2 text-brand-dark-blue/90">
                         {lastOrder.items.map(item => (
                              <li key={item.timestamp} className="flex justify-between items-center">
-                                <span className="flex-grow pr-4">{item.kit.name} de {item.product.name} {item.product.type !== 'combo' ? `(x${item.quantity})` : ''}</span>
+                                <span className="flex-grow pr-4">
+                                    {item.kit.name} de {item.product.name}{' '}
+                                    {item.kit.hasExtraBarrelSelector
+                                      ? `(con ${item.quantity} barril${item.quantity > 1 ? 'es' : ''} de recambio)`
+                                      : `(x${item.quantity})`}
+                                </span>
                                 <span className="font-semibold">{formatCurrency(calculateItemTotal(item))}</span>
                             </li>
                         ))}
@@ -819,19 +702,18 @@ const MiniCart: React.FC<{
 
 function App() {
   const [screen, setScreen] = useState<Screen>('home');
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
         const savedCart = window.localStorage.getItem('barrilesYaCart');
         if (savedCart) {
             const parsedCart = JSON.parse(savedCart);
             if (Array.isArray(parsedCart)) {
-                // FIX: Add type assertion to ensure the cart state is correctly typed as CartItem[]
-                // This resolves a cascading type issue where `item.quantity` was inferred as `unknown`.
-                return parsedCart.map((item: any) => ({
-                    ...item,
-                    quantity: Number(item.quantity || 0)
-                }));
+                return parsedCart
+                    .filter((item: any) => item?.product?.id === 'cerveza')
+                    .map((item: any) => ({
+                        ...item,
+                        quantity: Number(item.quantity || 0)
+                    }));
             }
         }
         return [];
@@ -845,6 +727,10 @@ function App() {
   const [lastOrderInfo, setLastOrderInfo] = useState<{ items: CartItem[], discounts: AutomaticDiscounts }>({ items: [], discounts: {} });
   const [productCategories, setProductCategories] = useState<ProductCategory[]>(PRODUCT_CATEGORIES);
   const allLiveProducts = useMemo(() => productCategories.flatMap(c => c.products), [productCategories]);
+  const craftBeerProduct = useMemo(
+    () => allLiveProducts.find(p => p.id === 'cerveza') || PRODUCT_CATEGORIES[0].products[0],
+    [allLiveProducts]
+  );
   const [priceLastUpdated, setPriceLastUpdated] = useState<string>('');
   const [isLoadingPrices, setIsLoadingPrices] = useState<boolean>(true);
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
@@ -862,33 +748,26 @@ function App() {
   }>({ active: false, imgSrc: null, startRect: null });
 
   // --- History Navigation Logic ---
-  const navigate = useCallback((newScreen: Screen, product: Product | null = null) => {
-    const state = { screen: newScreen, selectedProductId: product?.id };
+  const navigate = useCallback((newScreen: Screen) => {
+    const state = { screen: newScreen };
     window.history.pushState(state, '');
     setScreen(newScreen);
-    setSelectedProduct(product);
-  }, []); // setScreen and setSelectedProduct are stable, so no dependencies needed.
+  }, []);
 
   useEffect(() => {
-    // On initial load, replace current history state with our app's initial state.
-    window.history.replaceState({ screen: 'home', selectedProductId: null }, '');
+    window.history.replaceState({ screen: 'home' }, '');
 
     const handlePopState = (event: PopStateEvent) => {
-      if (event.state) {
-        const { screen: newScreen, selectedProductId } = event.state;
-        setScreen(newScreen || 'home');
-        const product = selectedProductId ? allLiveProducts.find(p => p.id === selectedProductId) : null;
-        setSelectedProduct(product || null);
+      if (event.state?.screen) {
+        setScreen(event.state.screen);
       } else {
-        // Fallback for states before our app took over history.
         setScreen('home');
-        setSelectedProduct(null);
       }
     };
     
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [allLiveProducts]); // Dependency is important to have the latest products list.
+  }, []);
 
 
   useEffect(() => {
@@ -907,26 +786,15 @@ function App() {
                     let newPrice = kit.price;
                     let newExtraBarrelPrice = kit.pricePerExtraBarrel;
                     
-                    if (product.type === 'combo') {
-                        // For 'kit-completo', use the 'Precio kit completo (ARS)' column
-                        if (kit.id.includes('kit-completo') && productPrices.kitCompleto !== undefined) {
-                            newPrice = productPrices.kitCompleto;
-                        }
-                        // For 'solo-barriles', use the 'Precio barril (ARS)' column
-                        if (kit.id.includes('solo-barriles') && productPrices.barril !== undefined) {
-                            newPrice = productPrices.barril;
-                        }
-                    } else {
-                         if (kit.id.includes('solo-barril') && productPrices.barril !== undefined) {
-                            newPrice = productPrices.barril;
-                        }
-                        if (kit.id.includes('kit-completo') && productPrices.kitCompleto !== undefined) {
-                            newPrice = productPrices.kitCompleto;
-                        }
-                        if (kit.id.includes('kit-extra') && productPrices.kitCompleto !== undefined && productPrices.barril !== undefined) {
-                            newPrice = productPrices.kitCompleto;
-                            newExtraBarrelPrice = productPrices.barril;
-                        }
+                    if (kit.id.includes('solo-barril') && productPrices.barril !== undefined) {
+                        newPrice = productPrices.barril;
+                    }
+                    if (kit.id.includes('kit-completo') && productPrices.kitCompleto !== undefined) {
+                        newPrice = productPrices.kitCompleto;
+                    }
+                    if (kit.id.includes('kit-extra') && productPrices.kitCompleto !== undefined && productPrices.barril !== undefined) {
+                        newPrice = productPrices.kitCompleto;
+                        newExtraBarrelPrice = productPrices.barril;
                     }
                     return { ...kit, price: newPrice, pricePerExtraBarrel: newExtraBarrelPrice };
                 });
@@ -976,18 +844,8 @@ function App() {
                 const barrilPrice = barrilPriceString ? parseInt(barrilPriceString.replace(/\D/g, ''), 10) : NaN;
                 const kitCompletoPrice = kitCompletoPriceString ? parseInt(kitCompletoPriceString.replace(/\D/g, ''), 10) : NaN;
                 
-                let productId = '';
-                if (productName.includes('cerveza') && !productName.includes('+')) productId = 'cerveza';
-                else if (productName.includes('fernet') && !productName.includes('+')) productId = 'fernet';
-                else if (productName.includes('gin') && !productName.includes('tonic') && !productName.includes('+')) productId = 'gin-tonic';
-                else if (productName.includes('gin tonic')) productId = 'gin-tonic';
-                else if (productName.includes('ruta 19')) productId = 'ruta-19';
-                else if (productName.includes('viento sur')) productId = 'viento-sur';
-                else if (productName.includes('sunset club')) productId = 'sunset-club';
-                else if (productName.includes('casa tres')) productId = 'casa-tres';
-                
-                if (productId) {
-                   const priceEntry: { barril?: number; kitCompleto: number } = {} as any;
+                if (productName.includes('cerveza') && !productName.includes('+')) {
+                    const priceEntry: { barril?: number; kitCompleto: number } = {} as any;
                     let hasPrice = false;
                     
                     if (!isNaN(kitCompletoPrice)) {
@@ -999,7 +857,7 @@ function App() {
                     }
 
                     if (hasPrice) {
-                        newPrices[productId] = priceEntry;
+                        newPrices['cerveza'] = priceEntry;
                     }
                 }
             }
@@ -1064,93 +922,6 @@ function App() {
 
   }, [cart, allLiveProducts]);
 
-  useEffect(() => {
-    if (cart.length < 2 || allLiveProducts.length === 0) return;
-
-    const sortedCombos = allLiveProducts
-      .filter(p => p.type === 'combo' && p.comboComponents && p.comboComponents.length > 0)
-      .sort((a, b) => (b.comboComponents?.length ?? 0) - (a.comboComponents?.length ?? 0));
-
-    const availableKits = new Map<string, number[]>();
-    cart.forEach(item => {
-      if (item.product.type === 'individual' && item.kit.id.includes('kit-completo')) {
-        const virtualTimestamps = Array.from({ length: item.quantity }, (_, i) => item.timestamp + i * 0.01);
-        availableKits.set(item.product.id, virtualTimestamps);
-      }
-    });
-
-    const combosToAdd: CartItem[] = [];
-    const consumedVirtualTimestamps = new Set<number>();
-
-    for (const comboDef of sortedCombos) {
-      const required = comboDef.comboComponents!;
-      
-      while (true) {
-        const foundTimestamps: number[] = [];
-        let canMakeCombo = true;
-
-        for (const compId of required) {
-          const availableTimestamps = availableKits.get(compId) || [];
-          const nextAvailableTs = availableTimestamps.find(ts => !consumedVirtualTimestamps.has(ts));
-          
-          if (nextAvailableTs !== undefined) {
-            foundTimestamps.push(nextAvailableTs);
-          } else {
-            canMakeCombo = false;
-            break;
-          }
-        }
-
-        if (canMakeCombo) {
-          foundTimestamps.forEach(ts => consumedVirtualTimestamps.add(ts));
-          const comboKit = comboDef.kits.find(k => k.id.includes('kit-completo'));
-          if (comboKit) {
-            combosToAdd.push({
-              product: comboDef,
-              kit: comboKit,
-              quantity: 1,
-              timestamp: Date.now() + Math.random(),
-            });
-          }
-        } else {
-          break; 
-        }
-      }
-    }
-
-    if (combosToAdd.length > 0) {
-      let newCart = [...cart];
-      const consumedOriginalItems = new Map<number, number>(); 
-      consumedVirtualTimestamps.forEach(vts => {
-        const originalTs = Math.floor(vts);
-        consumedOriginalItems.set(originalTs, (consumedOriginalItems.get(originalTs) || 0) + 1);
-      });
-
-      newCart = newCart.map(item => {
-        const consumedCount = consumedOriginalItems.get(item.timestamp);
-        if (consumedCount) {
-          return { ...item, quantity: item.quantity - consumedCount };
-        }
-        return item;
-      }).filter(item => item.quantity > 0);
-
-      newCart.push(...combosToAdd);
-      
-      const oldCartSignature = cart.map(i => `${i.kit.id}x${i.quantity}`).sort().join(',');
-      const newCartSignature = newCart.map(i => `${i.kit.id}x${i.quantity}`).sort().join(',');
-
-      if (oldCartSignature !== newCartSignature) {
-          setCart(newCart);
-          setFeedbackMessage('¡Combo detectado! Tu pedido fue actualizado con el mejor precio.');
-      }
-    }
-  }, [cart, allLiveProducts]);
-
-
-  const handleSelectProduct = useCallback((product: Product) => {
-    navigate('product', product);
-  }, [navigate]);
-  
   const handleUpdateCartQuantity = useCallback((timestamp: number, newQuantity: number) => {
     setCart(prevCart => prevCart.map(item => 
         item.timestamp === timestamp ? { ...item, quantity: newQuantity } : item
@@ -1178,23 +949,8 @@ function App() {
     setAnimationConfig({ active: true, imgSrc: imageElement.src, startRect });
     
     setTimeout(() => {
-      const isCombo = product.type === 'combo';
       const existingItem = cart.find(item => item.kit.id === kit.id);
 
-      if (isCombo) {
-        if (existingItem) {
-          showFeedback('Este combo ya está en tu pedido.');
-          setIsCartShaking(true);
-          setTimeout(() => setIsCartShaking(false), 820);
-        } else {
-          const newItem: CartItem = { product, kit, quantity: 1, timestamp: Date.now() };
-          setCart(prev => [...prev, newItem]);
-          showFeedback('¡Combo agregado!');
-        }
-        return;
-      }
-      
-      // Default logic for individual items
       if (existingItem) {
           const newQuantity = existingItem.quantity + quantity;
           handleUpdateCartQuantity(existingItem.timestamp, newQuantity);
@@ -1215,7 +971,7 @@ function App() {
     setLastOrderInfo({ items: [...cart], discounts: automaticDiscounts });
     setCart([]);
     navigate('confirmation');
-  }, [cart, automaticDiscounts, navigate, setCart, setLastOrderInfo]);
+  }, [cart, automaticDiscounts, navigate]);
 
   const goHome = useCallback(() => {
       navigate('home');
@@ -1224,45 +980,23 @@ function App() {
   const goToCart = useCallback(() => {
       setIsMiniCartExpanded(false);
       navigate('cart');
-  }, [navigate, setIsMiniCartExpanded]);
-
-  const goBackToProduct = useCallback(() => {
-      if (cart.length > 0) {
-        const lastItem = cart[cart.length-1];
-        const lastProductInCart = allLiveProducts.find(p => p.id === lastItem.product.id);
-        navigate('product', lastProductInCart || null);
-      } else {
-        goHome();
-      }
-  }, [cart, goHome, allLiveProducts, navigate]);
+  }, [navigate]);
 
   const resetOrder = useCallback(() => {
     setLastOrderInfo({ items: [], discounts: {} });
     setCart([]);
     navigate('home');
-  }, [navigate, setCart, setLastOrderInfo]);
-
-  const handleBackFromProduct = useCallback(() => {
-    if (selectedProduct?.type === 'combo') {
-        navigate('combos');
-    } else {
-        navigate('home');
-    }
-  }, [selectedProduct, navigate]);
+  }, [navigate]);
 
   const renderScreen = () => {
     switch (screen) {
-      case 'product':
-        return selectedProduct && <ProductDetail product={selectedProduct} onAddToCart={handleAddToCart} onBack={handleBackFromProduct} isLoadingPrices={isLoadingPrices} />;
       case 'cart':
-        return <Cart cart={cart} discounts={automaticDiscounts} onBack={goHome} onBackToProduct={goBackToProduct} onReset={resetOrder} onRemoveItem={handleRemoveFromCart} onUpdateQuantity={handleUpdateCartQuantity} onOrderPlaced={handleOrderPlaced} />;
+        return <Cart cart={cart} discounts={automaticDiscounts} onBack={goHome} onReset={resetOrder} onRemoveItem={handleRemoveFromCart} onUpdateQuantity={handleUpdateCartQuantity} onOrderPlaced={handleOrderPlaced} />;
       case 'confirmation':
         return <ConfirmationScreen onReset={resetOrder} lastOrder={lastOrderInfo} />;
-      case 'combos':
-        return <CombosScreen categories={productCategories} onSelectProduct={handleSelectProduct} onBack={goHome} />;
       case 'home':
       default:
-        return <HomeScreen categories={productCategories} onSelectProduct={handleSelectProduct} onSelectCombos={() => navigate('combos')} />;
+        return <BeerConfigurator product={craftBeerProduct} onAddToCart={handleAddToCart} isLoadingPrices={isLoadingPrices} />;
     }
   };
 
@@ -1309,17 +1043,12 @@ function App() {
       </header>
       <main className="container mx-auto px-0 sm:px-4 pb-48 sm:pb-8">
           {isInitialLoad ? (
-            <div className="animate-fade-in">
-              <div className="text-center pt-4 sm:pt-8 px-4 sm:px-8">
-                <h1 className="text-3xl sm:text-4xl font-bold text-brand-dark-blue mb-2">Buscando las mejores promos...</h1>
-                <p className="text-lg sm:text-xl text-brand-dark-blue/80 mb-8">Un momento, por favor.</p>
+            <div className="animate-fade-in px-4 sm:px-8 pt-4 sm:pt-8">
+              <div className="text-center mb-6 sm:mb-8">
+                <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue mb-2">Barriles de Cerveza Artesanal</h1>
+                <p className="text-base sm:text-lg text-brand-dark-blue/80">Cargando precios actualizados...</p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-4 sm:px-0">
-                <ProductCardSkeleton />
-                <ProductCardSkeleton />
-                <ProductCardSkeleton />
-              </div>
+              <BeerConfiguratorSkeleton />
             </div>
           ) : (
             renderScreen()
@@ -1334,7 +1063,7 @@ function App() {
               {feedbackMessage}
           </div>
       )}
-      {(screen === 'home' || screen === 'product' || screen === 'combos') && (
+      {screen === 'home' && (
         <MiniCart 
             cart={cart} 
             discounts={automaticDiscounts} 

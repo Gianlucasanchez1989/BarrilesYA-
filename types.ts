@@ -26,4 +26,4 @@ export interface CartItem {
   timestamp: number;
 }
 
-export type Screen = 'home' | 'product' | 'cart' | 'confirmation' | 'combos';
+export type Screen = 'home' | 'cart' | 'confirmation';
