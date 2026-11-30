@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BarrilesYA!</title>
+    <meta name="description" content="A modern, visual, and easy-to-use web app for a business that sells and rents beverage kegs (craft beer)." />
+    <meta property="og:title" content="BarrilesYA!" />
+    <meta property="og:description" content="Barriles de cerveza artesanal listos para compartir. Elegí tu kit y armá tu pedido en segundos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -12,13 +18,15 @@
           extend: {
             fontFamily: {
               sans: ['Inter', 'sans-serif'],
+              display: ['Syne', 'sans-serif'],
+              mono: ['Space Mono', 'monospace'],
             },
             colors: {
               'brand-dark-blue': '#040f43',
               'brand-cyan': '#28aae2',
-              'brand-light-blue': '#0000ff',
-              'brand-background': '#fbfbfe',
-              'brand-secondary': '#dddbff',
+              'brand-light-blue': '#040f43',
+              'brand-background': '#f8f7f4',
+              'brand-secondary': 'rgba(4, 15, 67, 0.1)',
             },
           },
         },
@@ -385,6 +393,17 @@
       .animate-pulse-subtle {
         animation: pulse-subtle 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
       }
+      ::selection {
+        background: #28aae2;
+        color: #ffffff;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
   <script type="importmap">
 {
@@ -395,9 +414,8 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-brand-background">
+  <body class="bg-brand-background text-brand-dark-blue antialiased">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

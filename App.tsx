@@ -83,22 +83,65 @@ const generateOrderMessage = (cart: CartItem[], discounts: AutomaticDiscounts): 
 // --- UI Components ---
 
 const SkeletonLoader: React.FC<{ className?: string }> = ({ className }) => (
-    <div className={`bg-gray-200 rounded-md shimmer ${className}`} />
+    <div className={`bg-[#040f43]/10 shimmer ${className}`} />
 );
 
+const ProductImage: React.FC<{
+    id?: string;
+    src: string;
+    alt: string;
+    className?: string;
+}> = ({ id, src, alt, className = '' }) => {
+    const [hasError, setHasError] = useState(false);
+
+    useEffect(() => {
+        setHasError(false);
+    }, [src]);
+
+    if (hasError) {
+        return (
+            <div className={`w-full h-full bg-[#efede8] flex flex-col items-center justify-center p-6 text-center text-[#040f43]/60 ${className}`}>
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-12 h-12 mb-3 stroke-[#040f43]/40" fill="none" viewBox="0 0 24 24" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 3h12M6 21h12M7 3v18M17 3v18M7 9h10M7 15h10" />
+                </svg>
+                <span className="font-mono text-xs uppercase tracking-[0.1em]">{alt}</span>
+            </div>
+        );
+    }
+
+    return (
+        <img
+            id={id}
+            src={src}
+            alt={alt}
+            referrerPolicy="no-referrer"
+            onError={() => setHasError(true)}
+            className={className}
+        />
+    );
+};
+
 const BeerConfiguratorSkeleton: React.FC = () => (
-    <div className="max-w-md mx-auto lg:max-w-4xl px-4 sm:px-0">
-        <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-xl flex flex-col lg:flex-row lg:gap-8">
-            <SkeletonLoader className="w-full lg:w-2/5 aspect-square rounded-md" />
-            <div className="lg:w-3/5 flex flex-col justify-between mt-4 lg:mt-0 space-y-4">
-                <div className="space-y-3">
-                    <SkeletonLoader className="h-8 w-2/3" />
+    <div className="max-w-[1200px] mx-auto">
+        <div className="grid grid-cols-3 border border-[#040f43]/10 mb-8 sm:mb-12 bg-white">
+            <div className="py-5 px-4 border-r border-[#040f43]/10"><SkeletonLoader className="h-4 w-24 mx-auto" /></div>
+            <div className="py-5 px-4 border-r border-[#040f43]/10"><SkeletonLoader className="h-4 w-32 mx-auto" /></div>
+            <div className="py-5 px-4"><SkeletonLoader className="h-4 w-24 mx-auto" /></div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] bg-white border-[1.5px] border-[#040f43]">
+            <SkeletonLoader className="w-full aspect-square" />
+            <div className="p-6 sm:p-12 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                    <SkeletonLoader className="h-10 w-2/3" />
                     <SkeletonLoader className="h-5 w-full" />
                     <SkeletonLoader className="h-4 w-1/2" />
                 </div>
-                <div className="space-y-4 pt-4">
-                    <SkeletonLoader className="h-10 w-36" />
-                    <SkeletonLoader className="h-12 w-full rounded-lg" />
+                <div className="space-y-6 pt-4">
+                    <div className="flex justify-between items-center">
+                        <SkeletonLoader className="h-10 w-36" />
+                        <SkeletonLoader className="h-11 w-32" />
+                    </div>
+                    <SkeletonLoader className="h-14 w-full" />
                 </div>
             </div>
         </div>
@@ -117,9 +160,8 @@ const FlyingImage: React.FC<{
         top: config.startRect.top,
         width: config.startRect.width,
         height: config.startRect.height,
-        transition: 'all 1s cubic-bezier(0.5, 0, 0.75, 0)',
+        transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
         zIndex: 100,
-        borderRadius: '0.5rem',
         objectFit: 'cover',
     });
 
@@ -164,38 +206,33 @@ const DiscountProgressBar: React.FC<{
 
     if (currentQuantity >= maxTier.quantity) {
         return (
-            <div className="h-10 flex items-center justify-center mt-3">
-                <p className="text-sm text-green-500 font-bold">¡Descuento máximo aplicado! 🎉</p>
+            <div className="h-10 flex items-center justify-center mt-2 border border-emerald-700/20 bg-emerald-50 px-3">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-emerald-800 font-bold">Descuento máximo aplicado</p>
             </div>
         );
     }
     
-    // Find the next tier we are aiming for to display in the text
     const nextTier = tiers.find(t => currentQuantity < t.quantity);
 
     if (!nextTier) {
-        // Fallback, should be caught by the maxTier check above
          return (
-            <div className="h-10 flex items-center justify-center mt-3">
-                <p className="text-sm text-green-500 font-bold">¡Descuento máximo aplicado! 🎉</p>
+            <div className="h-10 flex items-center justify-center mt-2 border border-emerald-700/20 bg-emerald-50 px-3">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-emerald-800 font-bold">Descuento máximo aplicado</p>
             </div>
         );
     }
 
-    // The progress is calculated as a percentage of the way to the MAXIMUM tier.
-    // This provides a consistent visual, as requested by the user.
     const progress = (currentQuantity / maxTier.quantity) * 100;
-    
     const itemsNeeded = nextTier.quantity - currentQuantity;
 
     return (
-        <div className="h-10 mt-3 text-center">
-             <p className="text-xs text-brand-dark-blue/80 mb-1 font-semibold">
-                ¡Agregá {itemsNeeded} más para un {nextTier.percentage}% de descuento!
+        <div className="mt-2">
+             <p className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-[#040f43]/70 mb-1.5">
+                Agregá {itemsNeeded} más para un {nextTier.percentage}% de descuento
             </p>
-            <div className="w-full bg-brand-secondary rounded-full h-2.5">
+            <div className="w-full bg-[#040f43]/10 h-1.5">
                 <div 
-                    className="bg-brand-cyan h-2.5 rounded-full transition-all duration-300" 
+                    className="bg-[#28aae2] h-1.5 transition-all duration-300" 
                     style={{ width: `${progress}%` }}
                 ></div>
             </div>
@@ -248,29 +285,38 @@ const BeerConfigurator: React.FC<{
   };
 
   return (
-    <div className="px-4 pb-8 pt-4 sm:px-8 sm:pt-8 animate-fade-in">
-      <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue mb-2">
+    <div className="animate-fade-in">
+      <section className="text-center mb-10 sm:mb-16">
+        <h1 className="font-display font-extrabold text-[clamp(2.5rem,8vw,6rem)] leading-[0.88] tracking-[-0.05em] uppercase text-[#040f43] mb-5 sm:mb-6 text-balance">
           Hecho para compartir
         </h1>
-        <p className="text-base sm:text-lg text-brand-dark-blue/80 max-w-xl mx-auto">
+        <p className="text-base sm:text-[1.1rem] text-[#040f43]/60 max-w-[600px] mx-auto leading-[1.6]">
           Elegí tu kit, sumá barriles de recambio si necesitás y armá tu pedido en segundos.
         </p>
+      </section>
+
+      <div className="grid grid-cols-3 border border-[#040f43]/10 mb-8 sm:mb-12 bg-white">
+        {product.kits.map((kit, index) => {
+          const isActive = activeKitId === kit.id;
+          return (
+            <button 
+              key={kit.id}
+              onClick={() => setActiveKitId(kit.id)}
+              className={`py-4 sm:py-5 px-2 sm:px-4 font-mono text-[0.65rem] sm:text-xs uppercase tracking-[0.06em] sm:tracking-[0.1em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28aae2] focus-visible:ring-inset ${
+                index < product.kits.length - 1 ? 'border-r border-[#040f43]/10' : ''
+              } ${
+                isActive
+                  ? 'bg-[#040f43] text-white font-bold'
+                  : 'bg-white text-[#040f43]/50 hover:text-[#040f43] hover:bg-[#040f43]/[0.03]'
+              }`}
+            >
+              <span className="block truncate">{kit.name.replace(' (10L)', '')}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex justify-center mb-6 border-b-2 border-brand-secondary max-w-lg mx-auto">
-        {product.kits.map(kit => (
-          <button 
-            key={kit.id}
-            onClick={() => setActiveKitId(kit.id)}
-            className={`flex-1 px-2 py-3 text-xs sm:text-base font-bold transition-all duration-300 border-b-4 ${activeKitId === kit.id ? 'border-brand-cyan text-brand-cyan' : 'border-transparent text-brand-dark-blue/60 hover:text-brand-dark-blue'}`}
-          >
-            {kit.name.replace(' (10L)', '')}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4">
+      <div>
         {product.kits.map((kit) => {
           if (kit.id !== activeKitId) return null;
 
@@ -295,90 +341,105 @@ const BeerConfigurator: React.FC<{
           const finalPrice = applicableTier ? dynamicPrice * (1 - applicableTier.percentage / 100) : dynamicPrice;
 
           return (
-            <div key={kit.id} className="max-w-md mx-auto lg:max-w-4xl animate-fade-in">
-              <div 
-                className={`bg-white rounded-lg p-6 flex flex-col lg:flex-row lg:gap-8 shadow-xl relative ${isMostPopular ? 'border-2 border-brand-cyan' : 'border-2 border-brand-secondary/50'}`}
-              >
-                {isMostPopular && !isExtraBarrelKit && (
-                  <div className="absolute top-0 right-0 bg-brand-cyan text-brand-dark-blue text-xs sm:text-sm font-bold px-3 py-1 rounded-bl-lg rounded-tr-md">
-                    MÁS POPULAR
-                  </div>
-                )}
-                
-                {/* --- Left Column: Image --- */}
-                <div className="lg:w-2/5 flex-shrink-0">
-                    <img id={`kit-img-${kit.id}`} src={kit.imageUrl} alt={kit.name} className="w-full aspect-square lg:aspect-auto lg:h-full object-cover rounded-md" />
+            <article key={kit.id} className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] bg-white border-[1.5px] border-[#040f43] relative animate-fade-in">
+              {isMostPopular && !isExtraBarrelKit && (
+                <div className="absolute -top-px -right-px bg-[#28aae2] text-[#040f43] px-4 py-2 font-mono text-[0.65rem] font-bold tracking-[0.1em] uppercase z-10">
+                  MÁS POPULAR
                 </div>
-                
-                {/* --- Right Column: Details & Actions --- */}
-                <div className="lg:w-3/5 flex flex-col justify-between">
-                    {/* Top Section: Name & Description */}
-                    <div>
-                        <h2 className="text-2xl font-extrabold text-brand-dark-blue mt-4 lg:mt-0">
-                            {kit.name}
-                        </h2>
-                        <p className="text-brand-dark-blue/80 mt-2">
-                           {isExtraBarrelKit 
-                                ? <span className="font-semibold text-brand-cyan">El precio incluye el kit completo más {recambioCount} barril{recambioCount === 1 ? '' : 'es'} de recambio. Total de barriles: {totalBarrels}.</span>
-                                : kit.description
-                            }
-                        </p>
-                        {kit.yieldInfo && (
-                            <p className="text-sm font-medium text-brand-dark-blue/60 mt-1">
-                                {kit.yieldInfo}
-                            </p>
-                        )}
-                    </div>
+              )}
 
-                    {/* Bottom Section: Controls */}
-                    <div className="mt-4 lg:mt-0">
-                        <div className="flex justify-between items-center mt-4">
-                            {isLoadingPrices ? (
-                                <div className="flex flex-col justify-center h-[72px]">
-                                    <SkeletonLoader className="h-10 w-36 mb-1" />
-                                </div>
-                            ) : (
-                                <div className="text-left h-[72px] flex flex-col justify-center">
-                                    {applicableTier ? (
-                                        <>
-                                            <p className="text-xl text-brand-dark-blue/50 line-through">{formatCurrency(dynamicPrice)}</p>
-                                            <p className="text-3xl font-bold text-brand-dark-blue">{formatCurrency(finalPrice)}</p>
-                                        </>
-                                    ) : (
-                                        <p className="text-3xl font-bold text-brand-dark-blue flex items-center h-full">{formatCurrency(finalPrice)}</p>
-                                    )}
-                                </div>
-                            )}
-                            <div className="flex items-center gap-1">
-                                <button onClick={() => handleQuantityChange(kit.id, -1)} disabled={quantity <= 1} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">-</button>
-                                <span className="text-brand-dark-blue text-base font-bold w-6 text-center">{quantity}</span>
-                                <button onClick={() => handleQuantityChange(kit.id, 1)} disabled={quantity >= 5} className="bg-brand-light-blue text-brand-background rounded-full w-6 h-6 text-base font-bold hover:bg-brand-cyan hover:text-brand-dark-blue flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50">+</button>
-                            </div>
-                        </div>
-
-                        <DiscountProgressBar product={product} currentQuantity={totalBarrels} />
-                        
-                        {applicableTier && (
-                            <div className={`text-center font-bold text-green-500 my-3 text-lg ${unlockedAnimation[kit.id] ? 'animate-pop' : ''}`}>
-                                ¡Estás ahorrando un {applicableTier.percentage}%!
-                            </div>
-                        )}
-
-                        <button
-                            onClick={() => {
-                                const imageElement = document.getElementById(`kit-img-${kit.id}`) as HTMLImageElement;
-                                if (imageElement && quantity > 0) {
-                                    onAddToCart(product, kit, quantity, imageElement);
-                                }
-                            }}
-                            className="mt-2 w-full bg-brand-cyan text-brand-dark-blue font-bold py-3 px-4 rounded-lg hover:bg-brand-light-blue hover:text-brand-background transition-all duration-300 text-lg disabled:bg-brand-light-blue/20 disabled:text-brand-secondary disabled:cursor-not-allowed transform active:scale-90"
-                        >
-                            Agregar al pedido
-                        </button>
-                    </div>
-                </div>
+              {/* --- Left Column: Image --- */}
+              <div className="aspect-square bg-[#eee] overflow-hidden border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#040f43]">
+                  <ProductImage
+                      id={`kit-img-${kit.id}`}
+                      src={kit.imageUrl}
+                      alt={kit.name}
+                      className="w-full h-full object-cover"
+                  />
               </div>
-            </div>
+
+              {/* --- Right Column: Details & Actions --- */}
+              <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+                  <div>
+                      <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.02em] leading-none text-[#040f43] mb-4 pr-20 lg:pr-0">
+                          {kit.name}
+                      </h2>
+                      <p className="text-base text-[#040f43]/80 mb-2 leading-relaxed">
+                         {isExtraBarrelKit 
+                              ? `El precio incluye el kit completo más ${recambioCount} barril${recambioCount === 1 ? '' : 'es'} de recambio. Total de barriles: ${totalBarrels}.`
+                              : kit.description
+                          }
+                      </p>
+                      {kit.yieldInfo && (
+                          <p className="font-mono text-xs text-[#040f43]/50">
+                              {kit.yieldInfo}
+                          </p>
+                      )}
+                  </div>
+
+                  {/* Bottom Section: Controls */}
+                  <div className="mt-8 flex flex-col gap-6">
+                      <div className="flex justify-between items-center gap-4 flex-wrap sm:flex-nowrap">
+                          {isLoadingPrices ? (
+                              <div className="flex flex-col justify-center h-12">
+                                  <SkeletonLoader className="h-10 w-36" />
+                              </div>
+                          ) : (
+                              <div className="text-left">
+                                  {applicableTier ? (
+                                      <>
+                                          <p className="font-mono text-base text-[#040f43]/40 line-through tabular-nums">{formatCurrency(dynamicPrice)}</p>
+                                          <p className="font-mono text-3xl sm:text-[2.5rem] font-bold text-[#040f43] leading-none tabular-nums">{formatCurrency(finalPrice)}</p>
+                                      </>
+                                  ) : (
+                                      <p className="font-mono text-3xl sm:text-[2.5rem] font-bold text-[#040f43] leading-none tabular-nums">{formatCurrency(finalPrice)}</p>
+                                  )}
+                              </div>
+                          )}
+                          <div className="flex items-center border border-[#040f43] bg-white shrink-0">
+                              <button
+                                  type="button"
+                                  aria-label="Disminuir cantidad"
+                                  onClick={() => handleQuantityChange(kit.id, -1)}
+                                  disabled={quantity <= 1}
+                                  className="w-11 h-11 bg-white font-mono text-lg text-[#040f43] hover:bg-[#040f43]/5 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                              >-</button>
+                              <span className="w-11 text-center font-mono font-bold text-base text-[#040f43] tabular-nums border-x border-[#040f43]/15 h-11 flex items-center justify-center">
+                                  {quantity}
+                              </span>
+                              <button
+                                  type="button"
+                                  aria-label="Aumentar cantidad"
+                                  onClick={() => handleQuantityChange(kit.id, 1)}
+                                  disabled={quantity >= 5}
+                                  className="w-11 h-11 bg-white font-mono text-lg text-[#040f43] hover:bg-[#040f43]/5 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                              >+</button>
+                          </div>
+                      </div>
+
+                      <DiscountProgressBar product={product} currentQuantity={totalBarrels} />
+                      
+                      {applicableTier && (
+                          <div className={`text-center font-mono text-xs uppercase tracking-[0.08em] font-bold text-emerald-700 ${unlockedAnimation[kit.id] ? 'animate-pop' : ''}`}>
+                              Estás ahorrando un {applicableTier.percentage}%
+                          </div>
+                      )}
+
+                      <button
+                          type="button"
+                          onClick={() => {
+                              const imageElement = document.getElementById(`kit-img-${kit.id}`) as HTMLImageElement;
+                              if (imageElement && quantity > 0) {
+                                  onAddToCart(product, kit, quantity, imageElement);
+                              }
+                          }}
+                          className="w-full bg-[#040f43] text-white py-4 sm:py-5 px-6 font-mono text-xs sm:text-sm uppercase font-bold tracking-[0.1em] hover:bg-[#28aae2] hover:text-[#040f43] transition-colors duration-200 cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28aae2]"
+                      >
+                          Agregar al pedido
+                      </button>
+                  </div>
+              </div>
+            </article>
           );
         })}
       </div>
@@ -417,9 +478,9 @@ const OrderActions: React.FC<{ orderMessage: string, onAction?: () => void }> = 
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button onClick={handleWhatsApp} className="bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition-colors duration-300 text-base sm:text-lg">Enviar por WhatsApp</button>
-            <button onClick={handleCopy} className="bg-brand-light-blue text-brand-background font-bold py-3 px-4 rounded-lg hover:bg-brand-cyan hover:text-brand-dark-blue transition-colors duration-300 text-base sm:text-lg relative">{copyStatus || 'Copiar Pedido'}</button>
-            <button onClick={handleShare} className="bg-brand-cyan text-brand-dark-blue font-bold py-3 px-4 rounded-lg hover:bg-brand-light-blue hover:text-brand-background transition-colors duration-300 text-base sm:text-lg">Compartir</button>
+            <button onClick={handleWhatsApp} className="bg-emerald-600 text-white font-mono text-xs uppercase tracking-[0.08em] font-bold py-4 px-4 hover:bg-emerald-700 transition-colors duration-200 cursor-pointer whitespace-nowrap">Enviar por WhatsApp</button>
+            <button onClick={handleCopy} className="bg-[#040f43] text-white font-mono text-xs uppercase tracking-[0.08em] font-bold py-4 px-4 hover:bg-[#28aae2] hover:text-[#040f43] transition-colors duration-200 cursor-pointer whitespace-nowrap">{copyStatus || 'Copiar Pedido'}</button>
+            <button onClick={handleShare} className="border-[1.5px] border-[#040f43] bg-white text-[#040f43] font-mono text-xs uppercase tracking-[0.08em] font-bold py-4 px-4 hover:bg-[#040f43] hover:text-white transition-colors duration-200 cursor-pointer whitespace-nowrap">Compartir</button>
         </div>
     );
 };
@@ -458,10 +519,10 @@ const Cart: React.FC<{
 
   if (cart.length === 0) {
     return (
-      <div className="text-center p-8 flex flex-col items-center justify-center h-full animate-fade-in">
-        <h1 className="text-3xl font-black text-brand-dark-blue mb-4">Tu pedido está vacío</h1>
-        <p className="text-brand-dark-blue/80 mb-8">Agregá un barril o kit de cerveza artesanal para empezar.</p>
-        <button onClick={onBack} className="bg-brand-cyan text-brand-dark-blue font-bold py-3 px-6 rounded-lg hover:bg-brand-light-blue hover:text-brand-background transition-colors duration-300 text-lg transform active:scale-90">
+      <div className="text-center py-12 px-4 flex flex-col items-center justify-center animate-fade-in">
+        <h1 className="font-display font-extrabold uppercase text-3xl sm:text-5xl tracking-[-0.03em] text-[#040f43] mb-4">Tu pedido está vacío</h1>
+        <p className="text-[#040f43]/60 mb-8 text-base sm:text-lg max-w-md">Agregá un barril o kit de cerveza artesanal para empezar.</p>
+        <button onClick={onBack} className="bg-[#040f43] text-white font-mono text-xs sm:text-sm uppercase tracking-[0.1em] font-bold py-4 px-8 hover:bg-[#28aae2] hover:text-[#040f43] transition-colors duration-200 cursor-pointer">
           Elegir kit
         </button>
       </div>
@@ -473,81 +534,106 @@ const Cart: React.FC<{
   const total = subtotal - totalDiscount;
 
   return (
-    <div className="p-4 sm:p-8 animate-fade-in max-w-4xl mx-auto">
-      <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue text-center mb-6">Tu Pedido</h1>
-      <div className="bg-white rounded-lg p-6 mb-8 shadow-xl border border-brand-secondary/50">
+    <div className="animate-fade-in max-w-4xl mx-auto">
+      <div className="text-center mb-8 sm:mb-10">
+        <h1 className="font-display font-extrabold uppercase text-3xl sm:text-5xl tracking-[-0.03em] text-[#040f43]">Tu Pedido</h1>
+      </div>
+
+      <div className="bg-white border-[1.5px] border-[#040f43] p-6 sm:p-10 mb-8">
         <div className="space-y-6">
           {Object.keys(groupedCart).map((productId: string) => {
             const group = groupedCart[productId];
             const discount = discounts[productId];
             return (
-              <div key={productId} className="border-b border-brand-secondary last:border-b-0 pb-6 last:pb-0">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-extrabold text-brand-dark-blue">{group.product.name}</h2>
+              <div key={productId} className="border-b border-[#040f43]/10 last:border-b-0 pb-6 last:pb-0">
+                <div className="flex justify-between items-center mb-5">
+                    <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-[-0.02em] text-[#040f43]">{group.product.name}</h2>
                 </div>
                 
-                <ul className="space-y-4 text-brand-dark-blue">
+                <ul className="divide-y divide-[#040f43]/10 text-[#040f43]">
                   {group.items.map(item => (
-                    <li key={item.timestamp} className="flex flex-col sm:flex-row sm:items-center">
+                    <li key={item.timestamp} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex-grow">
-                        <span>{item.kit.name}</span>
-                        <p className="text-brand-cyan font-bold mt-1 sm:mt-0 sm:ml-2 sm:inline-block">{formatCurrency(calculateItemTotal(item))}</p>
+                        <p className="font-semibold text-base text-[#040f43]">{item.kit.name}</p>
+                        {item.kit.hasExtraBarrelSelector && (
+                          <p className="font-mono text-xs text-[#040f43]/50 mt-0.5">
+                            Kit base + {item.quantity} barril{item.quantity > 1 ? 'es' : ''} de recambio
+                          </p>
+                        )}
+                        <p className="font-mono font-bold text-lg text-[#040f43] tabular-nums mt-1">{formatCurrency(calculateItemTotal(item))}</p>
                       </div>
-                      <div className="flex items-center gap-4 mt-3 sm:mt-0">
-                        <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center border border-[#040f43] bg-white">
                           <button 
+                            type="button"
+                            aria-label="Disminuir cantidad"
                             onClick={() => onUpdateQuantity(item.timestamp, Math.max(1, Number(item.quantity || 1) - 1))} 
                             disabled={Number(item.quantity) <= 1}
-                            className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-10 h-10 font-mono text-base font-bold text-[#040f43] hover:bg-[#040f43]/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           >-</button>
-                          <span className="text-brand-dark-blue text-xl font-bold w-8 text-center">{item.quantity}</span>
+                          <span className="w-10 h-10 flex items-center justify-center font-mono text-base font-bold text-[#040f43] tabular-nums border-x border-[#040f43]/15">{item.quantity}</span>
                           <button 
+                            type="button"
+                            aria-label="Aumentar cantidad"
                             onClick={() => onUpdateQuantity(item.timestamp, Math.min(5, Number(item.quantity || 0) + 1))} 
                             disabled={Number(item.quantity) >= 5}
-                            className="bg-brand-light-blue text-brand-background rounded-full w-8 h-8 text-xl font-bold hover:bg-brand-cyan hover:text-brand-dark-blue transition-transform active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-10 h-10 font-mono text-base font-bold text-[#040f43] hover:bg-[#040f43]/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           >+</button>
                         </div>
-                        <button onClick={() => onRemoveItem(item.timestamp)} className="text-red-400 hover:text-red-500 text-3xl font-light">&times;</button>
+                        <button
+                          type="button"
+                          aria-label="Eliminar del pedido"
+                          onClick={() => onRemoveItem(item.timestamp)}
+                          className="w-10 h-10 border border-[#040f43]/20 text-[#040f43]/60 hover:border-red-600 hover:text-red-600 font-mono text-lg flex items-center justify-center transition-colors cursor-pointer"
+                        >&times;</button>
                       </div>
                     </li>
                   ))}
                 </ul>
                 {discount && (
-                    <p className="text-green-500 text-right mt-2 font-medium">
-                        ¡Excelente! Estás ahorrando {formatCurrency(discount.amount)} en {group.product.name}.
+                    <p className="font-mono text-xs uppercase tracking-[0.06em] text-emerald-700 text-right mt-3 font-bold">
+                        Ahorro aplicado: {formatCurrency(discount.amount)} en {group.product.name}
                     </p>
                 )}
               </div>
             );
           })}
         </div>
-        <div className="mt-6 pt-6 border-t border-brand-secondary text-right text-xl text-brand-dark-blue space-y-2">
-            <p>Subtotal: <span>{formatCurrency(subtotal)}</span></p>
-            {totalDiscount > 0 && <p className="text-green-500">Ahorro por cantidad: <span>-{formatCurrency(totalDiscount)}</span></p>}
-            <p className="text-2xl font-bold">Total: <span className="text-brand-cyan">{formatCurrency(total)}</span></p>
+        <div className="mt-8 pt-6 border-t border-[#040f43]/15 flex flex-col items-end space-y-2 text-[#040f43]">
+            <p className="font-mono text-sm uppercase tracking-[0.06em] text-[#040f43]/60">
+              Subtotal: <span className="text-[#040f43] font-bold tabular-nums">{formatCurrency(subtotal)}</span>
+            </p>
+            {totalDiscount > 0 && (
+              <p className="font-mono text-sm uppercase tracking-[0.06em] text-emerald-700">
+                Ahorro por cantidad: <span className="font-bold tabular-nums">-{formatCurrency(totalDiscount)}</span>
+              </p>
+            )}
+            <p className="font-mono text-2xl sm:text-3xl font-bold pt-2">
+              Total: <span className="text-[#040f43] tabular-nums">{formatCurrency(total)}</span>
+            </p>
         </div>
       </div>
 
-      <div className="mt-8 space-y-4">
+      <div className="space-y-4">
         <button
           onClick={handleWhatsAppClick}
-          className="w-full bg-green-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-green-600 transition-colors duration-300 text-xl shadow-lg transform active:scale-90 flex items-center justify-center gap-3"
+          className="w-full bg-emerald-600 text-white font-mono text-xs sm:text-sm uppercase tracking-[0.1em] font-bold py-5 px-6 hover:bg-emerald-700 transition-colors duration-200 cursor-pointer flex items-center justify-center gap-3"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="currentColor" viewBox="0 0 24 24">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.894 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01s-.521.074-.792.372c-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
           </svg>
-          <span>Finalizar y enviar</span>
+          <span>Finalizar y enviar por WhatsApp</span>
         </button>
         <button
           onClick={onBack}
-          className="w-full bg-brand-light-blue text-brand-background font-bold py-3 px-6 rounded-lg hover:bg-brand-cyan hover:text-brand-dark-blue transition-colors duration-300 text-lg transform active:scale-90"
+          className="w-full border-[1.5px] border-[#040f43] bg-white text-[#040f43] font-mono text-xs sm:text-sm uppercase tracking-[0.1em] font-bold py-4 px-6 hover:bg-[#040f43] hover:text-white transition-colors duration-200 cursor-pointer"
         >
           + Agregar otro kit
         </button>
       </div>
 
-      <div className="text-center mt-8 flex justify-center items-center gap-4 sm:gap-6">
-        <button onClick={onReset} className="text-red-400 hover:text-red-500 font-bold py-2 px-4 transition-transform active:scale-90">
+      <div className="text-center mt-8">
+        <button onClick={onReset} className="font-mono text-xs uppercase tracking-[0.08em] text-[#040f43]/50 hover:text-red-600 transition-colors py-2 px-4 cursor-pointer">
           Vaciar pedido y empezar de nuevo
         </button>
       </div>
@@ -557,47 +643,56 @@ const Cart: React.FC<{
 
 const ConfirmationScreen: React.FC<{ onReset: () => void; lastOrder: { items: CartItem[]; discounts: AutomaticDiscounts } }> = ({ onReset, lastOrder }) => {
     const subtotal = lastOrder.items.reduce((sum: number, item: CartItem) => sum + calculateItemTotal(item), 0);
-    // FIX: Explicitly type the `discount` parameter in reduce to fix type inference issues with Object.values.
     const totalDiscountAmount = Object.keys(lastOrder.discounts).reduce((sum: number, discountKey: string) => sum + lastOrder.discounts[discountKey].amount, 0);
     const total = subtotal - totalDiscountAmount;
     const orderMessage = useMemo(() => generateOrderMessage(lastOrder.items, lastOrder.discounts), [lastOrder]);
 
     return (
-        <div className="text-center p-4 sm:p-8 flex flex-col items-center animate-fade-in max-w-2xl mx-auto">
-            <div className="text-5xl sm:text-6xl mb-4">🎉</div>
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-dark-blue mb-4">¡Pedido generado con éxito!</h1>
-            <p className="text-brand-dark-blue/80 mb-8 text-base sm:text-lg">Gracias por tu pedido. Nos pondremos en contacto a la brevedad para coordinar la entrega.</p>
+        <div className="text-center py-6 flex flex-col items-center animate-fade-in max-w-2xl mx-auto">
+            <div className="w-14 h-14 border-[1.5px] border-[#040f43] bg-[#28aae2] flex items-center justify-center mb-6">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7 text-[#040f43]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h1 className="font-display font-extrabold uppercase text-3xl sm:text-5xl tracking-[-0.03em] text-[#040f43] mb-4 text-balance">
+              Pedido generado con éxito
+            </h1>
+            <p className="text-[#040f43]/60 mb-8 text-base sm:text-lg max-w-md">
+              Gracias por tu pedido. Nos pondremos en contacto a la brevedad para coordinar la entrega.
+            </p>
 
             {lastOrder.items.length > 0 && (
-                <div className="bg-white rounded-lg p-6 my-8 w-full text-left shadow-xl border border-brand-secondary/50">
-                    <h2 className="text-xl font-extrabold text-brand-dark-blue mb-4 border-b border-brand-secondary pb-2">Resumen de tu pedido</h2>
-                    <ul className="space-y-2 text-brand-dark-blue/90">
+                <div className="bg-white border-[1.5px] border-[#040f43] p-6 sm:p-8 mb-8 w-full text-left">
+                    <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[#040f43] mb-4 pb-3 border-b border-[#040f43]/10">
+                      Resumen de tu pedido
+                    </h2>
+                    <ul className="divide-y divide-[#040f43]/10 text-[#040f43]/90">
                         {lastOrder.items.map(item => (
-                             <li key={item.timestamp} className="flex justify-between items-center">
-                                <span className="flex-grow pr-4">
+                             <li key={item.timestamp} className="py-3 flex justify-between items-center gap-4">
+                                <span className="flex-grow text-sm sm:text-base">
                                     {item.kit.name} de {item.product.name}{' '}
                                     {item.kit.hasExtraBarrelSelector
                                       ? `(con ${item.quantity} barril${item.quantity > 1 ? 'es' : ''} de recambio)`
                                       : `(x${item.quantity})`}
                                 </span>
-                                <span className="font-semibold">{formatCurrency(calculateItemTotal(item))}</span>
+                                <span className="font-mono font-bold tabular-nums shrink-0">{formatCurrency(calculateItemTotal(item))}</span>
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-4 pt-4 border-t border-brand-secondary text-right space-y-1">
-                        <p className="text-brand-dark-blue">Subtotal: <span>{formatCurrency(subtotal)}</span></p>
-                        {totalDiscountAmount > 0 && <p className="text-green-500">Ahorro por cantidad: <span>-{formatCurrency(totalDiscountAmount)}</span></p>}
-                        <p className="text-xl font-bold text-brand-dark-blue">Total: <span className="text-brand-cyan">{formatCurrency(total)}</span></p>
+                    <div className="mt-4 pt-4 border-t border-[#040f43]/15 text-right space-y-1">
+                        <p className="font-mono text-xs uppercase tracking-[0.06em] text-[#040f43]/60">Subtotal: <span className="text-[#040f43] font-bold tabular-nums">{formatCurrency(subtotal)}</span></p>
+                        {totalDiscountAmount > 0 && <p className="font-mono text-xs uppercase tracking-[0.06em] text-emerald-700">Ahorro por cantidad: <span className="font-bold tabular-nums">-{formatCurrency(totalDiscountAmount)}</span></p>}
+                        <p className="font-mono text-xl font-bold text-[#040f43] pt-1">Total: <span className="tabular-nums">{formatCurrency(total)}</span></p>
                     </div>
                 </div>
             )}
             
-            <div className="mt-4 pt-6 border-t border-brand-secondary w-full">
-                <p className="text-brand-dark-blue/80 mb-4">¿Necesitás reenviar el pedido?</p>
+            <div className="pt-6 border-t border-[#040f43]/10 w-full">
+                <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#040f43]/60 mb-4">¿Necesitás reenviar el pedido?</p>
                 <OrderActions orderMessage={orderMessage} />
             </div>
 
-            <button onClick={onReset} className="bg-brand-cyan text-brand-dark-blue font-bold py-3 px-6 rounded-lg hover:bg-brand-light-blue hover:text-brand-background transition-colors duration-300 text-base sm:text-lg mt-8 transform active:scale-90">
+            <button onClick={onReset} className="mt-8 bg-[#040f43] text-white font-mono text-xs uppercase tracking-[0.1em] font-bold py-4 px-8 hover:bg-[#28aae2] hover:text-[#040f43] transition-colors duration-200 cursor-pointer">
                 Hacer un nuevo pedido
             </button>
         </div>
@@ -623,74 +718,65 @@ const MiniCart: React.FC<{
     return (
         <>
             {/* Expanded Panel */}
-            <div className={`fixed bottom-0 left-0 right-0 bg-brand-background/90 backdrop-blur-md shadow-[0_-10px_30px_-15px_rgba(0,0,0,0.1)] rounded-t-2xl z-40 transition-transform duration-300 ease-in-out border-t border-brand-secondary ${isExpanded ? 'translate-y-0' : 'translate-y-full'}`}>
-                <div className="p-4 border-b border-brand-secondary flex justify-between items-center">
-                    <h3 className="font-extrabold text-xl text-brand-dark-blue">Tu Pedido ({itemCount})</h3>
-                    <button onClick={() => setIsExpanded(false)} className="p-2 rounded-full hover:bg-brand-secondary transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-brand-dark-blue/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div className="p-4 space-y-3 max-h-48 overflow-y-auto">
-                    {cart.map(item => {
-                        const isCombo = item.product.type === 'combo';
-                        return (
-                          <div key={item.timestamp} className="grid grid-cols-[1fr_auto_auto] gap-3 items-center text-sm">
-                             <div>
-                                <p className="font-semibold truncate text-brand-dark-blue">{item.kit.name} de {item.product.name}</p>
-                                <p className="text-brand-cyan font-bold">{formatCurrency(calculateItemTotal(item))}</p>
-                             </div>
-                             { !isCombo ? (
-                               <div className="flex items-center gap-1 bg-brand-secondary rounded-full">
-                                  <button 
-                                    onClick={() => onUpdateQuantity(item.timestamp, Math.max(1, Number(item.quantity) - 1))}
-                                    disabled={Number(item.quantity) <= 1}
-                                    className="text-brand-dark-blue rounded-full w-6 h-6 text-lg font-bold hover:bg-brand-secondary/50 flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
-                                  >-</button>
-                                  <span className="text-brand-dark-blue font-bold w-5 text-center">{item.quantity}</span>
-                                  <button 
-                                    onClick={() => onUpdateQuantity(item.timestamp, Math.min(5, Number(item.quantity) + 1))}
-                                    disabled={Number(item.quantity) >= 5}
-                                    className="text-brand-dark-blue rounded-full w-6 h-6 text-lg font-bold hover:bg-brand-secondary/50 flex items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
-                                  >+</button>
-                               </div>
-                             ) : <div /> }
-                             <button onClick={() => onRemoveItem(item.timestamp)} className="text-red-400 hover:text-red-500 text-2xl font-light leading-none p-1 transition-transform active:scale-90 flex items-center justify-center">&times;</button>
-                          </div>
-                        )
-                      })}
-                </div>
-
-                <div className="p-4 border-t border-brand-secondary bg-transparent">
-                    <div className="flex justify-between items-center mb-4">
-                        <span className="font-bold text-lg text-brand-dark-blue">Total Final:</span>
-                        <span className="font-bold text-2xl text-brand-cyan">{formatCurrency(total)}</span>
+            <div className={`fixed bottom-0 left-0 right-0 bg-[#f8f7f4] border-t-[1.5px] border-[#040f43] shadow-[0_-10px_30px_-15px_rgba(4,15,67,0.2)] z-40 transition-transform duration-300 ease-in-out ${isExpanded ? 'translate-y-0' : 'translate-y-full'}`}>
+                <div className="max-w-[1200px] mx-auto">
+                    <div className="px-4 sm:px-8 py-4 border-b border-[#040f43]/10 flex justify-between items-center bg-white">
+                        <h3 className="font-display font-extrabold text-xl text-[#040f43]">Tu Pedido ({itemCount})</h3>
+                        <button onClick={() => setIsExpanded(false)} aria-label="Cerrar resumen" className="w-10 h-10 border border-[#040f43]/15 flex items-center justify-center hover:bg-[#040f43]/5 transition-colors cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-[#040f43]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
                     </div>
-                    <button onClick={onGoToCart} className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-3 rounded-lg text-lg transition-colors transform active:scale-95">
-                        Confirmar pedido
-                    </button>
+
+                    <div className="px-4 sm:px-8 py-4 space-y-3 max-h-52 overflow-y-auto bg-white">
+                        {cart.map(item => (
+                          <div key={item.timestamp} className="grid grid-cols-[1fr_auto_auto] gap-3 items-center text-sm py-2 border-b border-[#040f43]/10 last:border-b-0">
+                             <div className="min-w-0">
+                                <p className="font-semibold truncate text-[#040f43]">{item.kit.name} de {item.product.name}</p>
+                                <p className="font-mono font-bold text-[#040f43]/80 tabular-nums">{formatCurrency(calculateItemTotal(item))}</p>
+                             </div>
+                             <div className="flex items-center border border-[#040f43] bg-white">
+                                <button 
+                                  onClick={() => onUpdateQuantity(item.timestamp, Math.max(1, Number(item.quantity) - 1))}
+                                  disabled={Number(item.quantity) <= 1}
+                                  className="text-[#040f43] w-8 h-8 font-mono font-bold hover:bg-[#040f43]/5 flex items-center justify-center disabled:opacity-30 cursor-pointer"
+                                >-</button>
+                                <span className="text-[#040f43] font-mono font-bold w-7 text-center tabular-nums border-x border-[#040f43]/15">{item.quantity}</span>
+                                <button 
+                                  onClick={() => onUpdateQuantity(item.timestamp, Math.min(5, Number(item.quantity) + 1))}
+                                  disabled={Number(item.quantity) >= 5}
+                                  className="text-[#040f43] w-8 h-8 font-mono font-bold hover:bg-[#040f43]/5 flex items-center justify-center disabled:opacity-30 cursor-pointer"
+                                >+</button>
+                             </div>
+                             <button onClick={() => onRemoveItem(item.timestamp)} aria-label="Eliminar" className="text-[#040f43]/50 hover:text-red-600 font-mono text-lg w-8 h-8 flex items-center justify-center cursor-pointer">&times;</button>
+                          </div>
+                        ))}
+                    </div>
+
+                    <div className="px-4 sm:px-8 py-4 border-t border-[#040f43]/10 bg-[#f8f7f4]">
+                        <div className="flex justify-between items-center mb-4">
+                            <span className="font-mono text-xs uppercase tracking-[0.08em] font-bold text-[#040f43]/70">Total Final</span>
+                            <span className="font-mono font-bold text-2xl text-[#040f43] tabular-nums">{formatCurrency(total)}</span>
+                        </div>
+                        <button onClick={onGoToCart} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs sm:text-sm uppercase tracking-[0.1em] font-bold py-4 px-4 transition-colors cursor-pointer">
+                            Confirmar pedido
+                        </button>
+                    </div>
                 </div>
             </div>
 
             {/* Collapsed Button */}
             <div
                 onClick={() => setIsExpanded(true)}
-                className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 cursor-pointer group transition-all duration-300 ease-in-out ${isExpanded ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'}`}
+                className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 cursor-pointer group transition-all duration-200 ${isExpanded ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'}`}
             >
-                <div
-                    className="bg-brand-cyan text-brand-dark-blue rounded-xl shadow-2xl py-3 px-5 flex flex-col items-center justify-center gap-1 transform transition-transform duration-200 group-hover:scale-110 group-active:scale-100 animate-pulse-subtle"
-                >
-                    <div className="flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                        <span className="font-bold text-lg">{formatCurrency(total)}</span>
-                    </div>
-                    <div className="text-xs font-bold text-center opacity-90">
-                        Avanzar con el pedido &rarr;
-                    </div>
+                <div className="bg-[#040f43] text-white border-[1.5px] border-[#040f43] shadow-2xl py-3 px-5 flex items-center gap-3 group-hover:bg-[#28aae2] group-hover:text-[#040f43] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span className="font-mono font-bold text-base tabular-nums whitespace-nowrap">{formatCurrency(total)}</span>
+                    <span className="font-mono text-[0.65rem] uppercase tracking-[0.08em] opacity-80 whitespace-nowrap">Ver pedido &rarr;</span>
                 </div>
             </div>
         </>
@@ -1003,7 +1089,7 @@ function App() {
   const cartItemCount = cart.length;
 
   return (
-    <div className="min-h-screen font-sans text-brand-dark-blue relative bg-brand-background">
+    <div className="min-h-screen flex flex-col font-sans text-[#040f43] relative bg-[#f8f7f4]">
       {animationConfig.active && animationConfig.imgSrc && animationConfig.startRect && (
           <FlyingImage
               config={{ imgSrc: animationConfig.imgSrc, startRect: animationConfig.startRect }}
@@ -1015,51 +1101,69 @@ function App() {
               }}
           />
       )}
-      <header className="bg-brand-dark-blue text-white font-sans">
-        <div className="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-            
-            <div className="flex-1 flex justify-start">
-                <div className="text-3xl font-black tracking-tighter cursor-pointer" onClick={resetOrder}>
-                    PUMP
-                </div>
-            </div>
+      <header className="bg-[#040f43] text-white">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-5 sm:py-6 flex justify-between items-center gap-8">
+            <button
+                type="button"
+                onClick={resetOrder}
+                className="font-display font-extrabold text-2xl sm:text-[2rem] tracking-[-0.04em] uppercase whitespace-nowrap shrink-0 cursor-pointer text-white hover:text-[#28aae2] transition-colors"
+            >
+                PUMP
+            </button>
 
-            <div className="flex-1 flex justify-end items-center gap-4 sm:gap-6">
-                <a href="https://calculadorabarrilitos.netlify.app/" target="_blank" rel="noopener noreferrer" className="text-sm sm:text-base font-semibold hover:opacity-75 transition-opacity duration-200">
+            <nav className="flex items-center gap-6 sm:gap-8 shrink-0">
+                <a
+                    href="https://calculadorabarrilitos.netlify.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono uppercase text-xs tracking-[0.1em] text-white/70 hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0"
+                >
                     Calculadora
                 </a>
-                <div ref={cartIconRef} onClick={goToCart} className={`relative cursor-pointer p-2 ${isCartShaking ? 'animate-shake' : ''}`}>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                <div
+                    ref={cartIconRef}
+                    onClick={goToCart}
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Ir al pedido"
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') goToCart(); }}
+                    className={`relative cursor-pointer p-1.5 text-white hover:text-[#28aae2] transition-colors shrink-0 ${isCartShaking ? 'animate-shake' : ''}`}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                     </svg>
                     {cartItemCount > 0 && (
-                        <span className="absolute top-0 right-0 bg-brand-cyan text-brand-dark-blue text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform translate-x-1/4 -translate-y-1/4">
+                        <span className="absolute -top-1 -right-1.5 bg-[#28aae2] text-[#040f43] font-mono text-[0.65rem] font-bold w-5 h-5 flex items-center justify-center tabular-nums">
                             {cartItemCount}
                         </span>
                     )}
                 </div>
-            </div>
+            </nav>
         </div>
       </header>
-      <main className="container mx-auto px-0 sm:px-4 pb-48 sm:pb-8">
+      <main className="flex-1 max-w-[1200px] mx-auto px-4 sm:px-8 py-10 sm:py-16 w-full pb-32 sm:pb-16">
           {isInitialLoad ? (
-            <div className="animate-fade-in px-4 sm:px-8 pt-4 sm:pt-8">
-              <div className="text-center mb-6 sm:mb-8">
-                <h1 className="text-3xl sm:text-4xl font-black text-brand-dark-blue mb-2">Barriles de Cerveza Artesanal</h1>
-                <p className="text-base sm:text-lg text-brand-dark-blue/80">Cargando precios actualizados...</p>
-              </div>
+            <div className="animate-fade-in">
+              <section className="text-center mb-10 sm:mb-16">
+                <h1 className="font-display font-extrabold text-[clamp(2.5rem,8vw,6rem)] leading-[0.88] tracking-[-0.05em] uppercase text-[#040f43] mb-5 sm:mb-6 text-balance">
+                  Hecho para compartir
+                </h1>
+                <p className="text-base sm:text-[1.1rem] text-[#040f43]/60 max-w-[600px] mx-auto leading-[1.6]">
+                  Cargando precios actualizados...
+                </p>
+              </section>
               <BeerConfiguratorSkeleton />
             </div>
           ) : (
             renderScreen()
           )}
       </main>
-      <footer className="text-center p-4 text-brand-dark-blue/60 text-sm">
+      <footer className="py-8 px-4 border-t border-[#040f43]/10 text-center font-mono text-[0.65rem] uppercase tracking-[0.05em] text-[#040f43]/50 space-y-2">
         <p>&copy; {new Date().getFullYear()} BarrilesYA!. Todos los derechos reservados.</p>
-        {priceLastUpdated && <p className="text-brand-dark-blue/50 mt-1">Precios actualizados por última vez: {priceLastUpdated}</p>}
+        {priceLastUpdated && <p>Precios actualizados: {priceLastUpdated}</p>}
       </footer>
        {feedbackMessage && (
-          <div className={`fixed top-8 left-1/2 -translate-x-1/2 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg z-50 transition-all duration-300 ${isFeedbackVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}>
+          <div className={`fixed top-6 left-1/2 -translate-x-1/2 bg-[#040f43] text-white border-[1.5px] border-[#28aae2] font-mono text-xs uppercase tracking-[0.08em] py-3 px-6 shadow-lg z-50 transition-all duration-200 ${isFeedbackVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
               {feedbackMessage}
           </div>
       )}
