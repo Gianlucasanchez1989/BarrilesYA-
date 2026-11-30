@@ -393,6 +393,10 @@
       .animate-pulse-subtle {
         animation: pulse-subtle 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
       }
+      html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
       ::selection {
         background: #28aae2;
         color: #ffffff;
@@ -415,7 +419,7 @@
 }
 </script>
 </head>
-  <body class="bg-brand-background text-brand-dark-blue antialiased">
+  <body class="bg-brand-background text-brand-dark-blue antialiased overflow-x-hidden">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

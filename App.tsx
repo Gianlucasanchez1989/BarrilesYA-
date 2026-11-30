@@ -286,8 +286,8 @@ const BeerConfigurator: React.FC<{
 
   return (
     <div className="animate-fade-in">
-      <section className="text-center mb-10 sm:mb-16">
-        <h1 className="font-display font-extrabold text-[clamp(2.5rem,8vw,6rem)] leading-[0.88] tracking-[-0.05em] uppercase text-[#040f43] mb-5 sm:mb-6 text-balance">
+      <section className="text-center mb-8 sm:mb-16">
+        <h1 className="font-display font-extrabold text-[clamp(1.65rem,6.8vw,5.5rem)] leading-[0.95] sm:leading-[0.88] tracking-[-0.03em] sm:tracking-[-0.05em] uppercase text-[#040f43] mb-4 sm:mb-6 text-balance break-words">
           Hecho para compartir
         </h1>
         <p className="text-base sm:text-[1.1rem] text-[#040f43]/60 max-w-[600px] mx-auto leading-[1.6]">
@@ -295,14 +295,14 @@ const BeerConfigurator: React.FC<{
         </p>
       </section>
 
-      <div className="grid grid-cols-3 border border-[#040f43]/10 mb-8 sm:mb-12 bg-white">
+      <div className="grid grid-cols-3 border border-[#040f43]/10 mb-6 sm:mb-12 bg-white">
         {product.kits.map((kit, index) => {
           const isActive = activeKitId === kit.id;
           return (
             <button 
               key={kit.id}
               onClick={() => setActiveKitId(kit.id)}
-              className={`py-4 sm:py-5 px-2 sm:px-4 font-mono text-[0.65rem] sm:text-xs uppercase tracking-[0.06em] sm:tracking-[0.1em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28aae2] focus-visible:ring-inset ${
+              className={`min-w-0 py-3.5 sm:py-5 px-1.5 sm:px-4 font-mono text-[0.625rem] sm:text-xs uppercase tracking-[0.04em] sm:tracking-[0.1em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28aae2] focus-visible:ring-inset ${
                 index < product.kits.length - 1 ? 'border-r border-[#040f43]/10' : ''
               } ${
                 isActive
@@ -349,7 +349,7 @@ const BeerConfigurator: React.FC<{
               )}
 
               {/* --- Left Column: Image --- */}
-              <div className="aspect-square bg-[#eee] overflow-hidden border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#040f43]">
+              <div className="min-w-0 aspect-square bg-[#eee] overflow-hidden border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#040f43]">
                   <ProductImage
                       id={`kit-img-${kit.id}`}
                       src={kit.imageUrl}
@@ -359,9 +359,9 @@ const BeerConfigurator: React.FC<{
               </div>
 
               {/* --- Right Column: Details & Actions --- */}
-              <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+              <div className="min-w-0 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
                   <div>
-                      <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.02em] leading-none text-[#040f43] mb-4 pr-20 lg:pr-0">
+                      <h2 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-[-0.02em] leading-tight lg:leading-none text-[#040f43] mb-3 sm:mb-4 lg:pr-24 break-words">
                           {kit.name}
                       </h2>
                       <p className="text-base text-[#040f43]/80 mb-2 leading-relaxed">
@@ -1089,7 +1089,7 @@ function App() {
   const cartItemCount = cart.length;
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-[#040f43] relative bg-[#f8f7f4]">
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col font-sans text-[#040f43] relative bg-[#f8f7f4]">
       {animationConfig.active && animationConfig.imgSrc && animationConfig.startRect && (
           <FlyingImage
               config={{ imgSrc: animationConfig.imgSrc, startRect: animationConfig.startRect }}
@@ -1101,8 +1101,8 @@ function App() {
               }}
           />
       )}
-      <header className="bg-[#040f43] text-white">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-5 sm:py-6 flex justify-between items-center gap-8">
+      <header className="bg-[#040f43] text-white w-full">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex justify-between items-center gap-4 sm:gap-8">
             <button
                 type="button"
                 onClick={resetOrder}
@@ -1111,12 +1111,12 @@ function App() {
                 PUMP
             </button>
 
-            <nav className="flex items-center gap-6 sm:gap-8 shrink-0">
+            <nav className="flex items-center gap-4 sm:gap-8 shrink-0">
                 <a
                     href="https://calculadorabarrilitos.netlify.app/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono uppercase text-xs tracking-[0.1em] text-white/70 hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0"
+                    className="font-mono uppercase text-[0.7rem] sm:text-xs tracking-[0.08em] sm:tracking-[0.1em] text-white/70 hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0"
                 >
                     Calculadora
                 </a>
@@ -1141,11 +1141,11 @@ function App() {
             </nav>
         </div>
       </header>
-      <main className="flex-1 max-w-[1200px] mx-auto px-4 sm:px-8 py-10 sm:py-16 w-full pb-32 sm:pb-16">
+      <main className="flex-1 max-w-[1200px] mx-auto px-4 sm:px-8 py-8 sm:py-16 w-full pb-28 sm:pb-16 overflow-x-hidden">
           {isInitialLoad ? (
             <div className="animate-fade-in">
-              <section className="text-center mb-10 sm:mb-16">
-                <h1 className="font-display font-extrabold text-[clamp(2.5rem,8vw,6rem)] leading-[0.88] tracking-[-0.05em] uppercase text-[#040f43] mb-5 sm:mb-6 text-balance">
+              <section className="text-center mb-8 sm:mb-16">
+                <h1 className="font-display font-extrabold text-[clamp(1.65rem,6.8vw,5.5rem)] leading-[0.95] sm:leading-[0.88] tracking-[-0.03em] sm:tracking-[-0.05em] uppercase text-[#040f43] mb-4 sm:mb-6 text-balance break-words">
                   Hecho para compartir
                 </h1>
                 <p className="text-base sm:text-[1.1rem] text-[#040f43]/60 max-w-[600px] mx-auto leading-[1.6]">
@@ -1163,7 +1163,7 @@ function App() {
         {priceLastUpdated && <p>Precios actualizados: {priceLastUpdated}</p>}
       </footer>
        {feedbackMessage && (
-          <div className={`fixed top-6 left-1/2 -translate-x-1/2 bg-[#040f43] text-white border-[1.5px] border-[#28aae2] font-mono text-xs uppercase tracking-[0.08em] py-3 px-6 shadow-lg z-50 transition-all duration-200 ${isFeedbackVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
+          <div className={`fixed top-6 left-1/2 -translate-x-1/2 max-w-[calc(100vw-2rem)] bg-[#040f43] text-white border-[1.5px] border-[#28aae2] font-mono text-xs uppercase tracking-[0.08em] py-3 px-6 shadow-lg z-50 transition-all duration-200 ${isFeedbackVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
               {feedbackMessage}
           </div>
       )}
